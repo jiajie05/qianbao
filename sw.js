@@ -1,6 +1,6 @@
 // 讓 app 沒有網路也能開。只存 app 本身，不碰你的帳。
-const V='lyqb-2',OCR='lyqb-ocr',DIR='/ocr1/'; // 認字模型分開存，更新 app 時不用重新下載
-const FILES=['./','manifest.webmanifest','icon-192.png','icon-512.png','icon-mask.png','apple-touch-icon.png','reader-1.mjs','parse-1.mjs'];
+const V='lyqb-3',OCR='lyqb-ocr',DIR='/ocr1/'; // 認字模型分開存，更新 app 時不用重新下載
+const FILES=['./','manifest.webmanifest','manifest-l.webmanifest','manifest-d.webmanifest','icon-192.png','icon-512.png','icon-mask.png','apple-touch-icon.png','reader-1.mjs','parse-1.mjs'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('lyqb-')&&x!==V&&x!==OCR).map(x=>caches.delete(x)))).then(()=>caches.open(OCR)).then(async c=>{for(const x of await c.keys())if(!x.url.includes(DIR))await c.delete(x)}).then(()=>self.clients.claim())));
 // 先開手機裡的版本，再悄悄看有沒有新的；有就下次打開生效

@@ -53,7 +53,11 @@ button,label,summary{-webkit-tap-highlight-color:transparent}button,nav,.shot la
 .wide,.chips button,.shot label,.owe button,#pay,#add{transition:transform .12s}:is(.wide,.chips button,.shot label,.owe button,#pay,#add):active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script>{let b='';const e=document.documentElement;try{e.dataset.c=localStorage.getItem('lyqb-color')||'';b=localStorage.getItem('lyqb-back')||''}catch(x){}e.dataset.m=b||(matchMedia('(prefers-color-scheme:dark)').matches?'d':'l')}</script>
+<script>
+// 顏色要在畫面出來之前就定好。manifest 也跟著背景換：手機最下面那一條的顏色只看它，而且是裝的時候定的
+const paint=(c,b)=>{const e=document.documentElement,m=document.querySelector('link[rel=manifest]'),h=`manifest${b&&'-'+b}.webmanifest`;e.dataset.c=c;e.dataset.m=b||(matchMedia('(prefers-color-scheme:dark)').matches?'d':'l');if(m&&m.getAttribute('href')!==h)m.setAttribute('href',h)};
+{let c='',b='';try{c=localStorage.getItem('lyqb-color')||'';b=localStorage.getItem('lyqb-back')||''}catch(e){}paint(c,b)}
+</script>
 </head>
 <body>
 <style>
@@ -625,7 +629,7 @@ $('sSave').onclick=async()=>{
 
 /* ---------- 存在這台手機 ---------- */
 const KEY='lyqb-v1';
-const FMT=1,BUILD='2026-12-25.8',PREV='lyqb-prev';$('ver').textContent=BUILD; // FMT：存檔格式的版本；BUILD：每次更新 app 都要改
+const FMT=1,BUILD='2026-12-25.9',PREV='lyqb-prev';$('ver').textContent=BUILD; // FMT：存檔格式的版本；BUILD：每次更新 app 都要改
 const empty=()=>({fmt:FMT,tx:{},set:null,bk:0});
 const good=v=>v&&typeof v.tx==='object'&&v.tx&&v.set&&typeof v.set.accounts==='object'&&v.set.accounts?v:null;
 const tryRead=k=>{try{return good(JSON.parse(localStorage.getItem(k)||'null'))}catch(e){return null}};
@@ -670,10 +674,10 @@ $('bkNo').onclick=()=>{bkNew=null;askBk()};$('bkYes').onclick=()=>{const v=bkNew
 $('wFile').onchange=async e=>{bkNew=await readBk(e);askBk();if(bkNew)$('wAsk').scrollIntoView({block:'center'})};
 $('wNo').onclick=$('bkNo').onclick;$('wYes').onclick=$('bkYes').onclick;
 /* 顏色和背景：只是樣子，記在這台手機，跟帳分開存。背景沒選就跟手機的深色模式 */
-const root=document.documentElement,DARK=matchMedia('(prefers-color-scheme:dark)');
+const DARK=matchMedia('(prefers-color-scheme:dark)');
 const LOOK={cColor:{key:'lyqb-color',all:[['','墨綠','#123b31'],['navy','墨藍','#1a2438'],['ink','墨','#1a1c1b']]},cBack:{key:'lyqb-back',all:[['','跟手機','linear-gradient(90deg,#fff 50%,#0d1512 50%)'],['l','白','#fff'],['d','黑','#0d1512']]}};
 const lookOf=i=>{try{const v=localStorage.getItem(LOOK[i].key)||'';return LOOK[i].all.some(x=>x[0]===v)?v:''}catch(e){return LOOK[i].now||''}};
-const drawLook=()=>{const c=lookOf('cColor'),b=lookOf('cBack');root.dataset.c=c;root.dataset.m=b||(DARK.matches?'d':'l');
+const drawLook=()=>{const c=lookOf('cColor'),b=lookOf('cBack');paint(c,b);
   for(const[i,v]of[['cColor',c],['cBack',b]])$(i).innerHTML=LOOK[i].all.map(([k,n,h])=>`<button type="button" data-v="${k}" aria-pressed="${k===v}"><i style="background:${h}"></i>${n}</button>`).join('');bar()};
 const setLook=(i,v)=>{LOOK[i].now=v;try{v?localStorage.setItem(LOOK[i].key,v):localStorage.removeItem(LOOK[i].key)}catch(e){}drawLook()};
 for(const i in LOOK)$(i).onclick=e=>{const b=e.target.closest('[data-v]');if(b){setLook(i,b.dataset.v);$(i).querySelector('[aria-pressed=true]').focus({preventScroll:true})}};
