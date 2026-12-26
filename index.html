@@ -38,6 +38,8 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border:0;background:none;padding:0}
 input{width:100%;min-height:48px;border:1px solid var(--edge);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
 input[type=number]{appearance:textfield;-moz-appearance:textfield}input::-webkit-inner-spin-button{appearance:none;margin:0}
+#instL span,#setInstT{line-height:1.8}
+.bt{width:24px;height:24px;padding:3px;margin:-3px 1px;vertical-align:middle;box-sizing:border-box;border:1px solid var(--edge);border-radius:7px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 /* iPhone 的日期格會撐破版面 */
 @supports (-webkit-touch-callout:none){input[type=date],input[type=time]{-webkit-appearance:none;appearance:none}input::-webkit-date-and-time-value{text-align:start}}
 :focus-visible{outline:3px solid var(--pen);outline-offset:2px}
@@ -629,7 +631,7 @@ $('sSave').onclick=async()=>{
 
 /* ---------- 存在這台手機 ---------- */
 const KEY='lyqb-v1';
-const FMT=1,BUILD='2026-12-25.9',PREV='lyqb-prev';$('ver').textContent=BUILD; // FMT：存檔格式的版本；BUILD：每次更新 app 都要改
+const FMT=1,BUILD='2026-12-25.10',PREV='lyqb-prev';$('ver').textContent=BUILD; // FMT：存檔格式的版本；BUILD：每次更新 app 都要改
 const empty=()=>({fmt:FMT,tx:{},set:null,bk:0});
 const good=v=>v&&typeof v.tx==='object'&&v.tx&&v.set&&typeof v.set.accounts==='object'&&v.set.accounts?v:null;
 const tryRead=k=>{try{return good(JSON.parse(localStorage.getItem(k)||'null'))}catch(e){return null}};
@@ -719,11 +721,14 @@ const INAPP=/FBAN|FBAV|Instagram|MicroMessenger|Line\/|TikTok|; wv\)/.test(UA)||
 let ask=null,skip=APP||!PHONE;
 // 在別的 app 裡打開的，或沒把握裝得了的瀏覽器，才請他換 Chrome 或 Safari
 const MOVE=INAPP||(!IOS&&/MiuiBrowser|HuaweiBrowser|HeyTapBrowser|VivoBrowser/.test(UA));
-const STEPS=MOVE?['按「複製網址」',`打開 ${IOS?'Safari':'Chrome'}，貼上網址`,'再照畫面安裝']:IOS?['點「分享」（Share）。看不到就先點「⋯」','選「加入主畫面」（Add to Home Screen），再點「新增」','從主畫面打開「零用錢包」，才開始填']:[/SamsungBrowser|EdgA|Firefox|OPR/.test(UA)?'打開瀏覽器的選單（⋮ 或 ☰）':'點 Chrome 右上角的「⋮」','選「安裝」、「加到主畫面」或「加到手機」（Install / Add to Home screen / Add to phone）','從主畫面打開「零用錢包」'];
+// iPhone 的「分享」每一代放的地方不一樣：27 在網址左邊的三條線裡，26 在右邊的三個點裡，更舊的直接在下面。UA 的 iOS 號碼從 26 起不準，要看 Safari 自己的 Version
+const bt=(n,p)=>`<svg class="bt" role="img" aria-label="${n}" viewBox="0 0 24 24"><path d="${p}"/></svg>`,B3=bt('三條線','M5 7h14M5 12h14M5 17h9'),BD=bt('三個點','M5 12h.6M11.7 12h.6M18.4 12h.6'),BS=bt('分享的圖示','M12 15V3M8 7l4-4 4 4M8 11H5v10h14V11h-3');
+const SAFARI=+(UA.match(/Version\/(\d+)/)||[])[1]||0,SHARE=/CriOS/.test(UA)?`點網址右邊的 ${BS}「分享」（Share）`:/FxiOS|EdgiOS|OPT\//.test(UA)?`打開選單 ${BD} 或 ${B3}，再點 ${BS}「分享」（Share）`:!/iPhone|iPod/.test(UA)?`點網址旁邊的 ${BS}「分享」（Share）。看不到就先點 ${B3} 或 ${BD}`:SAFARI>25?`點網址${SAFARI>26?`左邊的 ${B3}`:`右邊的 ${BD}`}，再點 ${BS}「分享」（Share）。下面已經有 ${BS} 就直接點它`:`點下面的 ${BS}「分享」（Share）`;
+const STEPS=MOVE?['按「複製網址」',`打開 ${IOS?'Safari':'Chrome'}，貼上網址`,'再照畫面安裝']:IOS?[SHARE,`選「加入主畫面」（Add to Home Screen），再點「新增」（Add）。找不到就${SAFARI>25?'先點向下的箭頭（View More）':'往下拉'}`,'從主畫面打開「零用錢包」，才開始填']:[/SamsungBrowser|EdgA|Firefox|OPR/.test(UA)?'打開瀏覽器的選單（⋮ 或 ☰）':'點 Chrome 右上角的「⋮」','選「安裝」、「加到主畫面」或「加到手機」（Install / Add to Home screen / Add to phone）','從主畫面打開「零用錢包」'];
 function drawInst(){
   $('inst').hidden=skip;$('setup').hidden=!skip;
-  $('instGo').hidden=!ask;$('instCopy').hidden=!MOVE||!!ask;$('instL').hidden=!!ask;$('instL').innerHTML=STEPS.map(x=>`<li>${x}</li>`).join('');
-  $('setInst').hidden=APP;$('setInstGo').hidden=!ask;$('setInstT').textContent=ask?'裝了就有自己的圖示，沒有網路也能開。':IOS?'iPhone 主畫面的 app 跟 Safari 是分開存的。先按上面的「備份」，再用「分享」→「加入主畫面」（Add to Home Screen），打開後選「我有備份檔」。':'在瀏覽器選單（⋮）選「安裝應用程式」或「加到主畫面」（Install app / Add to Home screen）。';
+  $('instGo').hidden=!ask;$('instCopy').hidden=!MOVE||!!ask;$('instL').hidden=!!ask;$('instL').innerHTML=STEPS.map(x=>`<li><span>${x}</span></li>`).join('');
+  $('setInst').hidden=APP;$('setInstGo').hidden=!ask;$('setInstT').innerHTML=ask?'裝了就有自己的圖示，沒有網路也能開。':IOS?`iPhone 主畫面的 app 跟 Safari 是分開存的，所以先按上面的「備份」。然後${SHARE}，選「加入主畫面」（Add to Home Screen）。從主畫面打開後，選「我有備份檔」。`:'在瀏覽器選單（⋮）選「安裝應用程式」或「加到主畫面」（Install app / Add to Home screen）。';
 }
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;drawInst()});
 const install=async()=>{if(!ask)return;const a=ask;ask=null;a.prompt();await a.userChoice;drawInst()};
