@@ -8,4 +8,5 @@
 - 改了 `reader-1.mjs` 或 `parse-1.mjs`，要換檔名（例如 `reader-2.mjs`），`index.html`、`sw.js` 裡的名字也一起改。
 - 換了圖示或 manifest，要把 `sw.js` 裡的 `lyqb-3` 改成 `lyqb-4`，以此類推。
 - manifest 有三份，只差顏色：`manifest`（背景跟手機）、`manifest-l`（白）、`manifest-d`（黑）。改一份，另外兩份也要一起改。
+- 中文／EN：畫面上的字直接寫中文，英文在 `index.html` 的 `EN`、`NAME` 兩張對照表。加一句中文就要加一句英文。存起來的類別、「現金」一律是中文，換語言不會動到記錄。
 - `ocr1/` 裡的檔案授權寫在 `ocr1/LICENSES.txt`。
