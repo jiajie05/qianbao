@@ -94,6 +94,7 @@ const paint=(c,b)=>{const e=document.documentElement,m=document.querySelector('l
 <div class="join"><input id="wOther" type="text" maxlength="20" placeholder="其他戶口的名字" aria-label="其他戶口的名字"><button type="button" id="wAdd">加入</button></div>
 <h2>零用錢或薪水（沒有就跳過）</h2>
 <div class="two"><label>每月多少 RM<input id="wAmt" type="number" inputmode="decimal" min="0" step="0.01"></label><label>每月幾號領<input id="wDay" type="number" inputmode="numeric" min="1" max="31"></label></div>
+<p style="font-size:14px;margin:0 0 8px">沒填就先算到這個月底，之後可以去「設定」改。</p>
 <p id="wMsg" role="status" style="font-weight:600"></p>
 <button type="button" class="wide go" id="wGo">開始記帳</button>
 <p style="font-size:14px;margin-top:16px">你的帳只存在這台手機，不會傳去任何地方。換手機前記得去「設定」備份。</p>
@@ -118,7 +119,7 @@ const paint=(c,b)=>{const e=document.documentElement,m=document.querySelector('l
 #track{height:6px;border-radius:3px;background:rgb(255 255 255/.2);margin-top:12px;overflow:hidden}
 #track i{display:block;width:0;height:100%;border-radius:3px;background:var(--acc);transition:width .5s .25s}
 #hero .sum{display:flex;flex-wrap:wrap;gap:0 6px;margin-top:12px;font-size:15px;font-weight:500}.sum span:empty{display:none}
-#next{margin:4px 0 0;font-size:15px;color:var(--fmute)}
+#how,#next{margin:4px 0 0;font-size:15px;color:var(--fmute)}#how{word-break:keep-all;text-wrap:balance}
 #pay{margin-top:18px;width:100%;min-height:50px;border-radius:10px;background:var(--fink);color:var(--field);font-weight:600}
 #snap{margin-top:18px}#hero .shot label{background:var(--fink);color:var(--field)}#pay:not([hidden])+#snap{margin-top:10px}#pay:not([hidden])+#snap label{background:none;color:var(--fink);border:1px solid var(--fmute)}
 .sub{font-weight:400;font-size:14px;opacity:.8}
@@ -140,6 +141,7 @@ const paint=(c,b)=>{const e=document.documentElement,m=document.querySelector('l
 <div id="big" class="num">—</div>
 <div id="track"><i id="fill"></i></div>
 <div class="sum"><span id="capT"></span><span id="minus" aria-hidden="true"></span><span id="spentT">載入中…</span></div>
+<p id="how"></p>
 <p id="next"></p>
 <button id="pay" type="button" hidden></button>
 <div class="shot one" id="snap" hidden><label><svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M12 5h8l2 3.5h4.5A2.5 2.5 0 0 1 29 11v14a2.5 2.5 0 0 1-2.5 2.5h-21A2.5 2.5 0 0 1 3 25V11a2.5 2.5 0 0 1 2.5-2.5H10zm4 6.5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm0 2.6a3.4 3.4 0 1 1 0 6.8 3.4 3.4 0 0 1 0-6.8z"/></svg>拍收據<span class="sub">自動填金額</span><input id="photo0" type="file" accept="image/*" capture="environment"></label></div>
@@ -345,15 +347,18 @@ const EN={
 '告訴你今天還能花多少，撐到下次領錢。先填三樣東西，一分鐘就好。':'See what you can spend today and still make it to your next payday. Fill in three things first. It takes a minute.',
 '你的錢放在哪？':'Where do you keep your money?','點一下選，再填現在有多少。':'Tap to choose, then enter how much is there now.',
 '其他戶口的名字':'Another account name','加入':'Add','零用錢或薪水（沒有就跳過）':'Allowance or salary (skip if none)',
+'沒填就先算到這個月底，之後可以去「設定」改。':'Skip it and the app plans to the end of this month. You can change that in Settings.',
 '每月多少 RM':'RM per month','每月幾號領':'Which day (1–31)','開始記帳':'Start',
 '你的帳只存在這台手機，不會傳去任何地方。換手機前記得去「設定」備份。':'Your records stay on this phone and are never sent anywhere. Before you change phones, back up in Settings.',
 '我有備份檔，要還原':'I have a backup file to restore','不是這份':'Not this one','還原':'Restore',
-'最少選一個戶口':'Choose at least one account','每月幾號領要填 1 到 31':'Enter a day from 1 to 31',
+'最少選一個戶口':'Choose at least one account','每月幾號領要填 1 到 31':'Enter a day from 1 to 31','每月多少也要填，沒有就兩格都空著':'Enter the amount too, or leave both empty',
 '這個瀏覽器不讓網頁存資料。關掉無痕模式，或換 Chrome、Safari 打開。':'This browser doesn’t let pages save data. Turn off private mode, or open it in Chrome or Safari.',
 // 首頁
 '今天還能花':'Left to spend today','今天超支':'Over today’s limit by','載入中…':'Loading…','今天上限':'Today’s limit','已花':'Spent',
 '{} 那一期結束了，手上還有':'That period ended on {}. You still have','撐到 {}':'Until {}',
 '還沒開始新一期，所以先不算每天能花多少。':'The next period hasn’t started, so there is no daily limit yet.','這一期今天結束。':'This period ends today.','餘額已經不夠了。':'Your balance won’t be enough.',
+'上限 = {} ÷ {} (連今天)':'Limit = {} ÷ {} left','上限 = {} ÷ {} (連今天)，撐到 {} 領錢':'Limit = {} ÷ {} to payday ({})',
+'(手上的錢 + 已花)':'(Balance + Spent)','(手上的錢 + 還沒領的)':'(Balance + still to come)','(手上的錢 + 已花 + 還沒領的)':'(Balance + Spent + still to come)',
 '今天不再花，明天起每天可以花 {}。':'Spend nothing more today and you can spend {} a day from tomorrow.',
 '開始新一期，撐到 {}':'Start a new period, until {}','新一期開始了':'New period started','領到 {} 的零用錢 {} 了':'Got my {} allowance, {}',
 '拍收據':'Scan receipt','自動填金額':'fills in the amount',
@@ -476,6 +481,8 @@ const tmOf=x=>x.time||(x.ts?(d=>pad(d.getHours())+':'+pad(d.getMinutes()))(new D
 const isBack=x=>x.type==='in'&&x.cat===BACK; // 朋友還錢：從那天的支出扣掉，不算收入
 const net=a=>sum(a.filter(x=>x.type==='out'))-sum(a.filter(isBack));
 const payDate=(y,m,day)=>ymd(new Date(y,m,Math.min(day,new Date(y,m+1,0).getDate())));
+// 每月零用錢：多少和幾號要一起填。傳回 [要存的, 哪裡沒填好]
+const monOf=(a,k)=>{const amount=r2(parseFloat($(a).value)),day=parseInt($(k).value,10);return amount>0?day>=1&&day<=31?[{amount,day},'']:[null,T('每月幾號領要填 1 到 31')]:[null,day?T('每月多少也要填，沒有就兩格都空著'):'']};
 // 還沒領的每月零用錢，從開始日期到 until
 const monthly=(s,until)=>{const m=s&&s.monthly;if(!m||!(m.amount>0)||!(m.day>=1))return[];const got=s.monthlyGot||[],out=[],a=D(s.startDate);for(let i=0;i<60;i++){const ds=payDate(a.getFullYear(),a.getMonth()+i,m.day);if(ds>until)break;if(ds>=s.startDate&&!got.includes(ds.slice(0,7)))out.push({date:ds,amount:m.amount,ym:ds.slice(0,7)})}return out};
 
@@ -690,12 +697,15 @@ function render(){
   BAL=B;
   const bal=Object.values(B).reduce((x,n)=>x+n,0),spent=net(R),tSpent=Math.max(0,net(R.filter(x=>x.date===t))),morning=bal+tSpent;
   const P=[...(S.pending||[]).filter(p=>p.amount>0&&p.date<=S.endDate),...monthly(S,S.endDate)],pT=sum(P);
-  // 每天上限：全部平均分，或撐到下次領錢，取較小的
-  const capOn=(from,have)=>{const n=diff(from,S.endDate)+1;if(n<1)return null;let c=(have+pT)/n;const nx=P.filter(p=>p.date>from).sort((a,b)=>a.date<b.date?-1:1)[0];if(nx)c=Math.min(c,have/Math.max(1,diff(from,nx.date)));return c};
-  const ended=t>S.endDate,cap=ended?bal:capOn(t,morning),left=ended?bal:cap-tSpent,over=r2(left)<0,tm=ended?null:capOn(plus(t,1),bal);
+  // 每天上限：全部平均分，或撐到下次領錢，取較小的。傳回 [上限, 分幾天, 撐到哪天領錢]
+  const capOn=(from,have)=>{const n=diff(from,S.endDate)+1;if(n<1)return[null];const nx=P.filter(p=>p.date>from).sort((a,b)=>a.date<b.date?-1:1)[0],k=nx?Math.max(1,diff(from,nx.date)):0,c=(have+pT)/n;return k&&have/k<c?[have/k,k,nx.date]:[c,n]};
+  const ended=t>S.endDate,[cap,capN,capD]=ended?[bal]:capOn(t,morning),left=ended?bal:cap-tSpent,over=r2(left)<0,[tm]=ended?[null]:capOn(plus(t,1),bal);
   $('hero').className=over?'over':'';$('track').hidden=ended;$('fill').style.width=ended?0:Math.min(100,cap>0?tSpent/cap*100:100)+'%';$('lab').textContent=ended?T`${md(S.endDate)} 那一期結束了，手上還有`:T(over?'今天超支':'今天還能花');$('big').innerHTML=cells(ended&&hide?bm(left):rm(ended?left:Math.abs(left)));fit();bar();
   $('spentT').innerHTML=line(T('已花'),rm(tSpent));$('capT').innerHTML=ended?'':line(T('今天上限'),rm(cap));$('minus').textContent=ended?'':'−';
   $('range').textContent=T`撐到 ${md(S.endDate)}`;
+  // 上限怎麼來的，用畫面上看得到的名字寫。不寫金額：截圖給朋友看，不會多露一個餘額
+  const more=!capD&&pT>0,from=T(tSpent>0?more?'(手上的錢 + 已花 + 還沒領的)':'(手上的錢 + 已花)':more?'(手上的錢 + 還沒領的)':'手上的錢'),nT=T`${capN} 天`;
+  $('how').textContent=ended?'':capD?T`上限 = ${from} ÷ ${nT} (連今天)，撐到 ${md(capD)} 領錢`:T`上限 = ${from} ÷ ${nT} (連今天)`;
   $('next').textContent=ended?T('還沒開始新一期，所以先不算每天能花多少。'):tm===null?T('這一期今天結束。'):tm<0?T('餘額已經不夠了。'):T`今天不再花，明天起每天可以花 ${rm(tm)}。`;
   $('nBal').textContent=bm(bal);$('nBal').style.fontSize=bm(bal).length>9?'min(20px,5.6vw)':'24px';$('nPend').hidden=!P.length;$('nPend').textContent=T`還有 ${rm(pT)} 沒領`;
   const passed=Math.max(1,diff(S.startDate,t)+1),avg=spent/passed,rest=Math.max(0,diff(t,S.endDate)+(tSpent>0?0:1)),end=bal+pT-avg*rest;
@@ -726,9 +736,10 @@ $('pAdd').onclick=()=>{
   pend.push({date:k,amount:a});pend.sort((x,y)=>x.date<y.date?-1:1);$('pAmt').value='';dirty=true;drawPend();$('sMsg').textContent=T('記得按「存設定」');
 };
 $('sSave').onclick=async()=>{
-  const accounts={};ACC.forEach((a,i)=>{const v=parseFloat($('acc'+i).value);accounts[a]=isNaN(v)?0:r2(v)});
-  const ma=r2(parseFloat($('monAmt').value)),dy=parseInt($('monDay').value,10);
-  const n={accounts,startDate:$('sStart').value||today(),endDate:$('sEnd').value,pending:pend,monthly:ma>0&&dy>=1&&dy<=31?{amount:ma,day:dy}:null,monthlyGot:S&&S.monthlyGot||[]};
+  // 起始餘額和開始日期空著，當作沒改，把原本的填回去。以前會變成 RM0 和今天，舊的就不見了
+  const accounts={};ACC.forEach((a,i)=>{const e=$('acc'+i);if(isNaN(parseFloat(e.value)))e.value=S.accounts[a];accounts[a]=r2(parseFloat(e.value))||0});if(!$('sStart').value)$('sStart').value=S.startDate;
+  const[mon,no]=monOf('monAmt','monDay');if(no){$('sMsg').textContent=no;return}
+  const n={accounts,startDate:$('sStart').value,endDate:$('sEnd').value,pending:pend,monthly:mon,monthlyGot:S&&S.monthlyGot||[]};
   if(!n.endDate||n.endDate<n.startDate){$('sMsg').textContent=T('「要撐到哪天」要在開始日期之後');return}
   if(!db){$('sMsg').textContent=T('還沒連上存檔');return}
   try{await db.doc('settings/main').set(n);dirty=false;$('sMsg').textContent='';toast(T('設定已存'))}catch(err){$('sMsg').textContent=T('存不了：')+(err&&err.message||'')}
@@ -736,7 +747,7 @@ $('sSave').onclick=async()=>{
 
 /* ---------- 存在這台手機 ---------- */
 const KEY='lyqb-v1';
-const FMT=1,BUILD='2026-12-26.1',PREV='lyqb-prev';$('ver').textContent=BUILD; // FMT：存檔格式的版本；BUILD：每次更新 app 都要改
+const FMT=1,BUILD='2026-12-26.2',PREV='lyqb-prev';$('ver').textContent=BUILD; // FMT：存檔格式的版本；BUILD：每次更新 app 都要改
 const empty=()=>({fmt:FMT,tx:{},set:null,bk:0});
 const good=v=>v&&typeof v.tx==='object'&&v.tx&&v.set&&typeof v.set.accounts==='object'&&v.set.accounts?v:null;
 const tryRead=k=>{try{return good(JSON.parse(localStorage.getItem(k)||'null'))}catch(e){return null}};
@@ -817,11 +828,11 @@ $('wBal').addEventListener('input',e=>{W.bal[e.target.dataset.a]=e.target.value}
 $('wAdd').onclick=()=>{let a=$('wOther').value.trim();if(!a)return;a=W.all.find(x=>N(x)===a)||a;if(!W.all.includes(a))W.all.push(a);if(!W.on.includes(a))W.on.push(a);$('wOther').value='';drawW()};
 $('wGo').onclick=async()=>{
   if(!W.on.length){$('wMsg').textContent=T('最少選一個戶口');return}
-  const t=today(),n=new Date(),ma=r2(parseFloat($('wAmt').value)),dy=parseInt($('wDay').value,10),mon=ma>0&&dy>=1&&dy<=31?{amount:ma,day:dy}:null;
-  if(ma>0&&!mon){$('wMsg').textContent=T('每月幾號領要填 1 到 31');return}
+  const t=today(),n=new Date(),[mon,no]=monOf('wAmt','wDay');
+  if(no){$('wMsg').textContent=no;return}
   let end=payDate(n.getFullYear(),n.getMonth()+1,1);
   // 今天是領錢日就當作餘額已經包含這次的錢
-  const got=[];if(mon){end=payDate(n.getFullYear(),n.getMonth(),dy);if(end===t)got.push(t.slice(0,7));if(end<=t)end=payDate(n.getFullYear(),n.getMonth()+1,dy)}
+  const got=[];if(mon){end=payDate(n.getFullYear(),n.getMonth(),mon.day);if(end===t)got.push(t.slice(0,7));if(end<=t)end=payDate(n.getFullYear(),n.getMonth()+1,mon.day)}
   const accounts={};W.on.forEach(a=>accounts[a]=r2(parseFloat(W.bal[a]))||0);
   try{await db.doc('settings/main').set({accounts,startDate:t,endDate:plus(end,-1),pending:[],monthly:mon,monthlyGot:got});go('Home');navigator.storage?.persist?.().catch(()=>{})}catch(e){$('wMsg').textContent=e.message}
 };
